@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Frozen;
-using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
 
@@ -11,18 +9,6 @@ namespace Soenneker.Extensions.TimeZoneInfos;
 /// </summary>
 public static class TimeZoneInfosExtension
 {
-    private static readonly FrozenDictionary<string, string> _timeZoneAbbreviations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        { "Eastern Standard Time", "ET" },
-        { "America/New_York", "ET" },
-        { "Central Standard Time", "CT" },
-        { "America/Chicago", "CT" },
-        { "Mountain Standard Time", "MT" },
-        { "America/Denver", "MT" },
-        { "Pacific Standard Time", "PT" },
-        { "America/Los_Angeles", "PT" }
-    }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>
     /// Converts a TimeZoneInfo to its corresponding simple abbreviation.
     /// </summary>
@@ -32,7 +18,17 @@ public static class TimeZoneInfosExtension
     public static string ToSimpleAbbreviation(this System.TimeZoneInfo timeZone)
     {
         string id = timeZone.Id;
-        // The shortest supported ID is America/Denver.
-        return id.Length < "America/Denver".Length ? "Unknown" : _timeZoneAbbreviations.GetValueOrDefault(id, "Unknown");
+        return id.Length switch
+        {
+            14 when id.Equals("America/Denver", StringComparison.OrdinalIgnoreCase) => "MT",
+            15 when id.Equals("America/Chicago", StringComparison.OrdinalIgnoreCase) => "CT",
+            16 when id.Equals("America/New_York", StringComparison.OrdinalIgnoreCase) => "ET",
+            19 when id.Equals("America/Los_Angeles", StringComparison.OrdinalIgnoreCase) => "PT",
+            21 when id.Equals("Eastern Standard Time", StringComparison.OrdinalIgnoreCase) => "ET",
+            21 when id.Equals("Central Standard Time", StringComparison.OrdinalIgnoreCase) => "CT",
+            21 when id.Equals("Pacific Standard Time", StringComparison.OrdinalIgnoreCase) => "PT",
+            22 when id.Equals("Mountain Standard Time", StringComparison.OrdinalIgnoreCase) => "MT",
+            _ => "Unknown"
+        };
     }
 }
