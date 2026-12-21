@@ -31,6 +31,8 @@ public static class TimeZoneInfosExtension
     [Pure, MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string ToSimpleAbbreviation(this System.TimeZoneInfo timeZone)
     {
-        return _timeZoneAbbreviations.GetValueOrDefault(timeZone.Id, "Unknown");
+        string id = timeZone.Id;
+        // The shortest supported ID is America/Denver.
+        return id.Length < "America/Denver".Length ? "Unknown" : _timeZoneAbbreviations.GetValueOrDefault(id, "Unknown");
     }
 }
