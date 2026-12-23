@@ -31,4 +31,22 @@ public static class TimeZoneInfosExtension
             _ => "Unknown"
         };
     }
+
+    /// <summary>
+    /// Resolves a local wall-clock boundary to UTC. Advances through gaps one minute at a time
+    /// and selects the earlier UTC instant when the clock repeats.
+    /// </summary>
+    public static System.DateTime ResolveLocalBoundaryToUtc(this TimeZoneInfo timeZone, System.DateTime boundary)
+    {
+        boundary = System.DateTime.SpecifyKind(boundary, DateTimeKind.Unspecified);
+        while (timeZone.IsInvalidTime(boundary))
+            boundary = boundary.AddMinutes(1);
+
+        if (!timeZone.IsAmbiguousTime(boundary))
+            return TimeZoneInfo.ConvertTimeToUtc(boundary, timeZone);
+
+        System.TimeSpan[] offsets = timeZone.GetAmbiguousTimeOffsets(boundary);
+        long ticks = boundary.Ticks - Math.Max(offsets[0].Ticks, offsets[1].Ticks);
+        return new System.DateTime(Math.Clamp(ticks, 0, System.DateTime.MaxValue.Ticks), DateTimeKind.Utc);
+    }
 }
